@@ -1,0 +1,200 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		22D66C10D90D90CAB854D1DE /* adb.c */ = {isa = PBXBuildFile; fileRef = CFB1FCCE3F893C84B2DF0E86; };
+		5BD40D7F606915439402B11E /* engine_c.c */ = {isa = PBXBuildFile; fileRef = FB4E90DEE6CE9D12E95A4580; };
+		A34FF88052EC253855A49871 /* clock.c */ = {isa = PBXBuildFile; fileRef = DCEDC73BEDC1C704D32EE574; };
+		F4993A83A064B9D7C078BA12 /* config.c */ = {isa = PBXBuildFile; fileRef = AE036C8C9BA6D5FC8B1F7234; };
+		4C3FA34940A0B2996BEC4C8C /* debugger.c */ = {isa = PBXBuildFile; fileRef = 684FAE01ED31807C49D037FB; };
+		4FA59B77BF3A1D306D8A2A52 /* scc.c */ = {isa = PBXBuildFile; fileRef = C8F142E477DB6793C669C68F; };
+		7512B1E20CC874ABB466DE4F /* scc_socket_driver.c */ = {isa = PBXBuildFile; fileRef = 23B1BACFCFF773502F595C57; };
+		82D17A3F05EC0682F4280BCF /* scc_windriver.c */ = {isa = PBXBuildFile; fileRef = 65A7AED8A59B670388D94BA2; };
+		BB7C3598D2D41886BDB9B201 /* scc_unixdriver.c */ = {isa = PBXBuildFile; fileRef = FC10E21D9500C2AEC9194F2E; };
+		DE47B0277CD157E7D0905661 /* iwm.c */ = {isa = PBXBuildFile; fileRef = F045856E562AE36A6219A715; };
+		849C8C4899FF6CA06616A46E /* joystick_driver.c */ = {isa = PBXBuildFile; fileRef = E378E6CEEB96C38A24162EAD; };
+		BA2D72BF40914DE3429095F5 /* moremem.c */ = {isa = PBXBuildFile; fileRef = A41645E5454CAA6758AF62ED; };
+		E1305DFD2BCBAA2C9119F4DD /* paddles.c */ = {isa = PBXBuildFile; fileRef = B47A9A4AE136AC143F7C57FC; };
+		8D004E2DAE174170249076F2 /* mockingboard.c */ = {isa = PBXBuildFile; fileRef = 5AD9B2BC16F735EEC0C875FF; };
+		218B2FF51DDA4BD5CCFE7C01 /* sim65816.c */ = {isa = PBXBuildFile; fileRef = 1050118C48A8787A4069E7AA; };
+		DE16D85DAC2BAF2F48537707 /* smartport.c */ = {isa = PBXBuildFile; fileRef = 7D8B9A018FC934B5D7D447BE; };
+		00C2341BA869A38A8834D26E /* doc.c */ = {isa = PBXBuildFile; fileRef = 7D8EF6835488AA05EA3A7D03; };
+		4FE44860B9F9858A2A633766 /* sound.c */ = {isa = PBXBuildFile; fileRef = 4AEB048DC8ABD4FBE6820610; };
+		B9F1690A94EF74B0FC945F4E /* sound_driver.c */ = {isa = PBXBuildFile; fileRef = FA560ECD7E86A97EAC50FC20; };
+		9D34C6DFF5EE2EBE91AD8611 /* woz.c */ = {isa = PBXBuildFile; fileRef = C221C89D1AE6B25B2D452907; };
+		9B7D8FC1F4C4E33E995B232A /* unshk.c */ = {isa = PBXBuildFile; fileRef = C0DCDB1372E76D069B64F3B8; };
+		B87DA38FF3581E62003FDF87 /* undeflate.c */ = {isa = PBXBuildFile; fileRef = 021FE8ADFE3E75625B822216; };
+		42E86A742EF808867BA50E38 /* dynapro.c */ = {isa = PBXBuildFile; fileRef = E4D0000C8BB8660868EC1FB1; };
+		4CC51113043ED679D96AFFC4 /* dyna_type.c */ = {isa = PBXBuildFile; fileRef = C5E9D182E43CFFC7A33B6C64; };
+		CC8460C2330F72A41BA249E5 /* dyna_filt.c */ = {isa = PBXBuildFile; fileRef = 09CDF0595F692693B4E3213F; };
+		1B15ACDCDDCEDD0571EC4548 /* dyna_validate.c */ = {isa = PBXBuildFile; fileRef = B91E905A99E51361CE0FE866; };
+		4C397D69B855F7A20EFFBC53 /* applesingle.c */ = {isa = PBXBuildFile; fileRef = E9EDFE4DCD6C01A753CF9437; };
+		0F1420B3D94905DF14B0AB44 /* video.c */ = {isa = PBXBuildFile; fileRef = B1CF154C0E20BDA83AA9D436; };
+		D82FF712C525C7E597865A17 /* voc.c */ = {isa = PBXBuildFile; fileRef = A9CCABDEF06C5C27D28358F9; };
+		3E697E4FB6835B903CB911AC /* macsnd_driver.c */ = {isa = PBXBuildFile; fileRef = 60DD93010F9BF5D433900752; };
+		0D0781798199F835C63490ED /* compile_time.c */ = {isa = PBXBuildFile; fileRef = D646E52D5BF4E06783491896; };
+		8242E3823350B4D0CEAF7810 /* AppDelegate.swift */ = {isa = PBXBuildFile; fileRef = 71A555F780FD4000F9042542; };
+		0C835C966389C98813748FD3 /* MainView.swift */ = {isa = PBXBuildFile; fileRef = A5ADFC0DFF324F3BD891BFFD; };
+		87FF40C320F0C94E04E8572C /* MainMenu.nib */ = {isa = PBXBuildFile; fileRef = 975638D74F18053591E407C7; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		CFB1FCCE3F893C84B2DF0E86 /* adb.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/adb.c; sourceTree = SOURCE_ROOT; };
+		FB4E90DEE6CE9D12E95A4580 /* engine_c.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/engine_c.c; sourceTree = SOURCE_ROOT; };
+		DCEDC73BEDC1C704D32EE574 /* clock.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/clock.c; sourceTree = SOURCE_ROOT; };
+		AE036C8C9BA6D5FC8B1F7234 /* config.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/config.c; sourceTree = SOURCE_ROOT; };
+		684FAE01ED31807C49D037FB /* debugger.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/debugger.c; sourceTree = SOURCE_ROOT; };
+		C8F142E477DB6793C669C68F /* scc.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/scc.c; sourceTree = SOURCE_ROOT; };
+		23B1BACFCFF773502F595C57 /* scc_socket_driver.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/scc_socket_driver.c; sourceTree = SOURCE_ROOT; };
+		65A7AED8A59B670388D94BA2 /* scc_windriver.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/scc_windriver.c; sourceTree = SOURCE_ROOT; };
+		FC10E21D9500C2AEC9194F2E /* scc_unixdriver.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/scc_unixdriver.c; sourceTree = SOURCE_ROOT; };
+		F045856E562AE36A6219A715 /* iwm.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/iwm.c; sourceTree = SOURCE_ROOT; };
+		E378E6CEEB96C38A24162EAD /* joystick_driver.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/joystick_driver.c; sourceTree = SOURCE_ROOT; };
+		A41645E5454CAA6758AF62ED /* moremem.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/moremem.c; sourceTree = SOURCE_ROOT; };
+		B47A9A4AE136AC143F7C57FC /* paddles.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/paddles.c; sourceTree = SOURCE_ROOT; };
+		5AD9B2BC16F735EEC0C875FF /* mockingboard.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/mockingboard.c; sourceTree = SOURCE_ROOT; };
+		1050118C48A8787A4069E7AA /* sim65816.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/sim65816.c; sourceTree = SOURCE_ROOT; };
+		7D8B9A018FC934B5D7D447BE /* smartport.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/smartport.c; sourceTree = SOURCE_ROOT; };
+		7D8EF6835488AA05EA3A7D03 /* doc.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/doc.c; sourceTree = SOURCE_ROOT; };
+		4AEB048DC8ABD4FBE6820610 /* sound.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/sound.c; sourceTree = SOURCE_ROOT; };
+		FA560ECD7E86A97EAC50FC20 /* sound_driver.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/sound_driver.c; sourceTree = SOURCE_ROOT; };
+		C221C89D1AE6B25B2D452907 /* woz.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/woz.c; sourceTree = SOURCE_ROOT; };
+		C0DCDB1372E76D069B64F3B8 /* unshk.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/unshk.c; sourceTree = SOURCE_ROOT; };
+		021FE8ADFE3E75625B822216 /* undeflate.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/undeflate.c; sourceTree = SOURCE_ROOT; };
+		E4D0000C8BB8660868EC1FB1 /* dynapro.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/dynapro.c; sourceTree = SOURCE_ROOT; };
+		C5E9D182E43CFFC7A33B6C64 /* dyna_type.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/dyna_type.c; sourceTree = SOURCE_ROOT; };
+		09CDF0595F692693B4E3213F /* dyna_filt.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/dyna_filt.c; sourceTree = SOURCE_ROOT; };
+		B91E905A99E51361CE0FE866 /* dyna_validate.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/dyna_validate.c; sourceTree = SOURCE_ROOT; };
+		E9EDFE4DCD6C01A753CF9437 /* applesingle.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/applesingle.c; sourceTree = SOURCE_ROOT; };
+		B1CF154C0E20BDA83AA9D436 /* video.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/video.c; sourceTree = SOURCE_ROOT; };
+		A9CCABDEF06C5C27D28358F9 /* voc.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/voc.c; sourceTree = SOURCE_ROOT; };
+		60DD93010F9BF5D433900752 /* macsnd_driver.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/macsnd_driver.c; sourceTree = SOURCE_ROOT; };
+		D646E52D5BF4E06783491896 /* compile_time.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = src/compile_time.c; sourceTree = SOURCE_ROOT; };
+		71A555F780FD4000F9042542 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = src/AppDelegate.swift; sourceTree = SOURCE_ROOT; };
+		A5ADFC0DFF324F3BD891BFFD /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = src/MainView.swift; sourceTree = SOURCE_ROOT; };
+		975638D74F18053591E407C7 /* MainMenu.nib */ = {isa = PBXFileReference; lastKnownFileType = wrapper.nib; path = lib/MainMenu.nib; sourceTree = SOURCE_ROOT; };
+		6A2CA17086B09DD7F98D9C79 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = src/Info.plist; sourceTree = SOURCE_ROOT; };
+		D2EE6C827C62D138BDA5F901 /* Kegs-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = src/Kegs-Bridging-Header.h; sourceTree = SOURCE_ROOT; };
+		7F6D01D6546BCD07518D8398 /* KEGSMAC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KEGSMAC.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4FCBC29864E7C7752B7E193F = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2B731CEFC6751AAE0EC69B98 = {isa = PBXGroup; children = (
+				CFB1FCCE3F893C84B2DF0E86,
+				FB4E90DEE6CE9D12E95A4580,
+				DCEDC73BEDC1C704D32EE574,
+				AE036C8C9BA6D5FC8B1F7234,
+				684FAE01ED31807C49D037FB,
+				C8F142E477DB6793C669C68F,
+				23B1BACFCFF773502F595C57,
+				65A7AED8A59B670388D94BA2,
+				FC10E21D9500C2AEC9194F2E,
+				F045856E562AE36A6219A715,
+				E378E6CEEB96C38A24162EAD,
+				A41645E5454CAA6758AF62ED,
+				B47A9A4AE136AC143F7C57FC,
+				5AD9B2BC16F735EEC0C875FF,
+				1050118C48A8787A4069E7AA,
+				7D8B9A018FC934B5D7D447BE,
+				7D8EF6835488AA05EA3A7D03,
+				4AEB048DC8ABD4FBE6820610,
+				FA560ECD7E86A97EAC50FC20,
+				C221C89D1AE6B25B2D452907,
+				C0DCDB1372E76D069B64F3B8,
+				021FE8ADFE3E75625B822216,
+				E4D0000C8BB8660868EC1FB1,
+				C5E9D182E43CFFC7A33B6C64,
+				09CDF0595F692693B4E3213F,
+				B91E905A99E51361CE0FE866,
+				E9EDFE4DCD6C01A753CF9437,
+				B1CF154C0E20BDA83AA9D436,
+				A9CCABDEF06C5C27D28358F9,
+				60DD93010F9BF5D433900752,
+				D646E52D5BF4E06783491896,
+				71A555F780FD4000F9042542,
+				A5ADFC0DFF324F3BD891BFFD,
+				6A2CA17086B09DD7F98D9C79,
+				D2EE6C827C62D138BDA5F901,
+				975638D74F18053591E407C7,
+				86024CAD1E83101D97359D73,
+			); sourceTree = "<group>"; };
+		86024CAD1E83101D97359D73 /* Products */ = {isa = PBXGroup; children = (7F6D01D6546BCD07518D8398); name = Products; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		42AEFBAE01D2DFD981F7DA7D /* KEGSMAC */ = {isa = PBXNativeTarget; buildConfigurationList = 5EB39897192143D4967C0D30; buildPhases = (C197A1D4E0DE673615AC32CB, 4FCBC29864E7C7752B7E193F, 8A6A452CEE30B0908A47D41D, CFD7C51BF18A4444421FBB4E); buildRules = (); dependencies = (); name = KEGSMAC; productName = KEGSMAC; productReference = 7F6D01D6546BCD07518D8398; productType = "com.apple.product-type.application"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2700; LastUpgradeCheck = 2700; }; buildConfigurationList = 32D42B6A09FA42C6EFFC8E0F; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = 2B731CEFC6751AAE0EC69B98; minimizedProjectReferenceProxies = 1; productRefGroup = 86024CAD1E83101D97359D73; projectDirPath = ""; projectRoot = ""; targets = (42AEFBAE01D2DFD981F7DA7D); };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8A6A452CEE30B0908A47D41D = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (87FF40C320F0C94E04E8572C); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		CFD7C51BF18A4444421FBB4E /* Copy icon as kegs.icns */ = {isa = PBXShellScriptBuildPhase; alwaysOutOfDate = 1; buildActionMask = 2147483647; files = (); inputPaths = ("$(SRCROOT)/lib/kegsicon.icns"); name = "Copy icon as kegs.icns"; outputPaths = ("$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/kegs.icns"); runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/sh; shellScript = "cp -f \"${SRCROOT}/lib/kegsicon.icns\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/kegs.icns\"\n"; };
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C197A1D4E0DE673615AC32CB = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (
+								22D66C10D90D90CAB854D1DE,
+				5BD40D7F606915439402B11E,
+				A34FF88052EC253855A49871,
+				F4993A83A064B9D7C078BA12,
+				4C3FA34940A0B2996BEC4C8C,
+				4FA59B77BF3A1D306D8A2A52,
+				7512B1E20CC874ABB466DE4F,
+				82D17A3F05EC0682F4280BCF,
+				BB7C3598D2D41886BDB9B201,
+				DE47B0277CD157E7D0905661,
+				849C8C4899FF6CA06616A46E,
+				BA2D72BF40914DE3429095F5,
+				E1305DFD2BCBAA2C9119F4DD,
+				8D004E2DAE174170249076F2,
+				218B2FF51DDA4BD5CCFE7C01,
+				DE16D85DAC2BAF2F48537707,
+				00C2341BA869A38A8834D26E,
+				4FE44860B9F9858A2A633766,
+				B9F1690A94EF74B0FC945F4E,
+				9D34C6DFF5EE2EBE91AD8611,
+				9B7D8FC1F4C4E33E995B232A,
+				B87DA38FF3581E62003FDF87,
+				42E86A742EF808867BA50E38,
+				4CC51113043ED679D96AFFC4,
+				CC8460C2330F72A41BA249E5,
+				1B15ACDCDDCEDD0571EC4548,
+				4C397D69B855F7A20EFFBC53,
+				0F1420B3D94905DF14B0AB44,
+				D82FF712C525C7E597865A17,
+				3E697E4FB6835B903CB911AC,
+				0D0781798199F835C63490ED,
+				8242E3823350B4D0CEAF7810,
+				0C835C966389C98813748FD3,
+			); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		27215BEB910BA504F03CFB6F /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; ENABLE_STRICT_OBJC_MSGSEND = YES; GCC_C_LANGUAGE_STANDARD = gnu17; MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; ENABLE_USER_SCRIPT_SANDBOXING = NO; DEAD_CODE_STRIPPING = YES; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; GCC_OPTIMIZATION_LEVEL = 0; MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;}; name = Debug; };
+		2FDC84E905F8E643EE1884BD /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; ENABLE_STRICT_OBJC_MSGSEND = YES; GCC_C_LANGUAGE_STANDARD = gnu17; MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; ENABLE_USER_SCRIPT_SANDBOXING = NO; DEAD_CODE_STRIPPING = YES; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_OPTIMIZATION_LEVEL = "-O"; GCC_OPTIMIZATION_LEVEL = 2;}; name = Release; };
+		5AF3EE45171718374DFFC705 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual; COMBINE_HIDPI_IMAGES = YES; ENABLE_HARDENED_RUNTIME = YES; GCC_PREPROCESSOR_DEFINITIONS = (MAC, "$(inherited)"); HEADER_SEARCH_PATHS = "$(SRCROOT)/src"; INFOPLIST_FILE = src/Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks"); OTHER_LDFLAGS = ("-framework", IOKit, "-framework", CoreAudio, "-framework", AudioToolbox); PRODUCT_BUNDLE_IDENTIFIER = com.provalid.Kegs; PRODUCT_MODULE_NAME = Kegs; PRODUCT_NAME = KEGSMAC; SWIFT_OBJC_BRIDGING_HEADER = "src/Kegs-Bridging-Header.h"; SWIFT_VERSION = 5.0;}; name = Debug; };
+		5CFA188EA7F352255591A33B /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual; COMBINE_HIDPI_IMAGES = YES; ENABLE_HARDENED_RUNTIME = YES; GCC_PREPROCESSOR_DEFINITIONS = (MAC, "$(inherited)"); HEADER_SEARCH_PATHS = "$(SRCROOT)/src"; INFOPLIST_FILE = src/Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks"); OTHER_LDFLAGS = ("-framework", IOKit, "-framework", CoreAudio, "-framework", AudioToolbox); PRODUCT_BUNDLE_IDENTIFIER = com.provalid.Kegs; PRODUCT_MODULE_NAME = Kegs; PRODUCT_NAME = KEGSMAC; SWIFT_OBJC_BRIDGING_HEADER = "src/Kegs-Bridging-Header.h"; SWIFT_VERSION = 5.0;}; name = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		32D42B6A09FA42C6EFFC8E0F = {isa = XCConfigurationList; buildConfigurations = (27215BEB910BA504F03CFB6F, 2FDC84E905F8E643EE1884BD); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		5EB39897192143D4967C0D30 = {isa = XCConfigurationList; buildConfigurations = (5AF3EE45171718374DFFC705, 5CFA188EA7F352255591A33B); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}
