@@ -1,0 +1,21 @@
+# Upstream release zip and its prebuilt binaries (not source)
+_upstream-dist/
+
+# Build outputs
+*.o
+src/kegsmac
+src/xkegs
+src/compile_time.o
+src/kegs.icns
+src/icon.iconset/
+KEGSMAC.app/
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+
+# User ROMs (Apple copyright, never commit)
+ROM
+ROM.0[13]
+APPLE2GS.ROM*
