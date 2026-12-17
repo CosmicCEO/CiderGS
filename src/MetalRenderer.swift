@@ -61,8 +61,8 @@ final class MetalRenderer {
 		self.height = height
 	}
 
-	func draw(pixels: UnsafeRawPointer, bytesPerRow: Int, view: MTKView) {
-		guard textures.count == 3,
+	func draw(frame: FrameBuffer, view: MTKView) {
+		guard let device = view.device,
 			let drawable = view.currentDrawable,
 			let pass = view.currentRenderPassDescriptor,
 			let cb = queue.makeCommandBuffer(),
@@ -71,11 +71,24 @@ final class MetalRenderer {
 			return
 		}
 		inflight.wait()
+		frame.lock.lock()
+		guard let pixels = frame.pixels else {
+			frame.lock.unlock()
+			inflight.signal()
+			enc.endEncoding()
+			return
+		}
+		if(frame.width != width || frame.height != height ||
+							textures.count != 3) {
+			resize(device: device, width: frame.width,
+							height: frame.height)
+		}
 		let tex = textures[next]
 		next = (next + 1) % textures.count
 		tex.replace(region: MTLRegionMake2D(0, 0, width, height),
 			mipmapLevel: 0, withBytes: pixels,
-			bytesPerRow: bytesPerRow)
+			bytesPerRow: width * 4)
+		frame.lock.unlock()
 
 		var params = Params(
 			tex_size: SIMD2(Float(width), Float(height)),

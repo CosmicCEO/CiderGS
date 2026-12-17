@@ -15,6 +15,19 @@ let Context_draw = false
 	// If true, use NSGraphicsContext.current.data to try to write
 	//  directly to screen memory (in a different ARGB format)
 
+// What the emulator thread tells the UI thread about one window
+struct Win_state {
+	var active : Int32 = 0
+	var a2_width = 0
+	var a2_height = 0
+	var x_xpos = 0
+	var x_ypos = 0
+	var x_width = 0
+	var x_height = 0
+	var frame_changed = false
+	var copy_text : String? = nil
+}
+
 class Window_info {
 	var x_win : NSWindow? = nil
 	var mac_view : MainView? = nil
@@ -22,6 +35,10 @@ class Window_info {
 	var title : String = ""
 	var app_delegate : AppDelegate! = nil
 	var mac_a2_height : Int = 0
+	var user_closed = false
+	let frame = FrameBuffer()
+	var last_active = Int32(-1)	// Emulator thread only, from here...
+	var last_a2_height = 0		// ...to here
 
 //	init(_ new_is_main: Bool) {
 //		is_main = new_is_main
@@ -34,12 +51,61 @@ class Window_info {
 		self.app_delegate = delegate
 	}
 
-	func create_window() {
-		let x_xpos = Int(video_get_x_xpos(kimage_ptr))
-		let x_ypos = Int(video_get_x_ypos(kimage_ptr))
-		let width = Int(video_get_x_width(kimage_ptr))
-		let height = Int(video_get_x_height(kimage_ptr))
-		let windowRect = NSRect(x: x_xpos, y: x_ypos, width: width,
+	// Reads the core: call only on the emulator thread (or before it starts)
+	func read_state() -> Win_state {
+		let k = kimage_ptr!
+		var st = Win_state()
+		st.active = video_get_active(k)
+		st.a2_width = Int(video_get_a2_width(k))
+		st.a2_height = Int(video_get_a2_height(k))
+		st.x_xpos = Int(video_get_x_xpos(k))
+		st.x_ypos = Int(video_get_x_ypos(k))
+		st.x_width = Int(video_get_x_width(k))
+		st.x_height = Int(video_get_x_height(k))
+		return st
+	}
+
+	// Emulator thread, after each run_16ms().  Copies any new Apple II
+	//  pixels into frame; returns the state to send to the UI thread, or
+	//  nil if nothing it cares about changed.
+	func emu_poll() -> Win_state? {
+		var st = read_state()
+		if(st.active != 0) {
+			var rect = Change_rect(x:0, y:0, width:0, height:0)
+			frame.lock.lock()
+			if(frame.width != st.a2_width ||
+					frame.height != st.a2_height) {
+				frame.resize(width: st.a2_width,
+							height: st.a2_height)
+			}
+			for i in 0...MAX_CHANGE_RECTS {
+				let valid = video_out_data(frame.pixels,
+					kimage_ptr, Int32(frame.width), &rect,
+					Int32(i))
+				if(valid == 0) {
+					break
+				}
+				st.frame_changed = true
+			}
+			frame.lock.unlock()
+			if(adb_get_copy_requested() != 0),
+					let cstr = cfg_text_screen_str() {
+				st.copy_text = String(cString: cstr)
+			}
+		}
+		let changed = st.frame_changed || (st.copy_text != nil) ||
+			(st.active != last_active) ||
+			(st.a2_height != last_a2_height)
+		last_active = st.active
+		last_a2_height = st.a2_height
+		return changed ? st : nil
+	}
+
+	func create_window(_ st: Win_state) {
+		let k = kimage_ptr!
+		let width = st.x_width
+		let height = st.x_height
+		let windowRect = NSRect(x: st.x_xpos, y: st.x_ypos, width: width,
 							height: height)
 		var window : NSWindow!
 		var view : MainView!
@@ -56,6 +122,7 @@ class Window_info {
 		view = MainView(frame: viewRect)
 		print("About to set kimage_ptr");
 		view.kimage_ptr = kimage_ptr;
+		view.fb = frame
 		print("About to call initialize");
 		view.initialize()
 		view.closed = false 
@@ -68,9 +135,11 @@ class Window_info {
 		window.showsToolbarButton = true
 		window.contentAspectRatio = NSSize(width: width, height: height)
 
-		video_set_active(kimage_ptr, Int32(1))
-		video_update_scale(kimage_ptr, Int32(width), Int32(height),
-								Int32(1))
+		EmuThread.shared.post {
+			video_set_active(k, Int32(1))
+			video_update_scale(k, Int32(width), Int32(height),
+									Int32(1))
+		}
 
 		x_win = window
 		mac_view = view
@@ -78,42 +147,54 @@ class Window_info {
 		window.makeKey()
 	}
 
-	func update() {
-		// Decide if window should be opened/closed (if it's the
-		//  debugger window), and call mac_update_display() to update
-		let new_height = Int(video_get_a2_height(kimage_ptr))
-		let a2_active = video_get_active(kimage_ptr)
+	// UI thread: act on a state from emu_poll()
+	func apply(_ st: Win_state) {
+		if(st.active == 0) {
+			user_closed = false
+		}
 		if let view = mac_view {
-			if(new_height != mac_a2_height) {
-				mac_resize_window()
+			if(st.a2_height != mac_a2_height) {
+				mac_resize_window(st)
 			}
-			if(a2_active == 0 && !view.closed) {
+			if(st.active == 0 && !view.closed) {
 				print("a2_active 0 on \(title), calling close")
 				x_win!.orderOut(x_win)
 				view.closed = true
-			} else if(a2_active != 0 && view.closed) {
+			} else if(st.active != 0 && view.closed &&
+							!user_closed) {
 				print("Opening closed window \(title)")
 				view.closed = false
 				x_win!.orderFront(x_win)
 				x_win!.makeKey()		// Move to front
-			} else if(a2_active != 0) {
-				view.mac_update_display()
+			} else if(st.active != 0 && st.frame_changed) {
+				view.needsDisplay = true
 			}
-			if((a2_active != 0) && !view.closed) {
-				if(adb_get_copy_requested() != 0) {
-					view.do_copy_text(view);
+			if(st.active != 0 && !view.closed) {
+				if let text = st.copy_text {
+					view.put_clipboard(text)
 				}
 			}
-		} else {
-			if(a2_active != 0) {
-				print("Opening window \(title)")
-				create_window()
-			}
+		} else if(st.active != 0) {
+			print("Opening window \(title)")
+			create_window(st)
 		}
 	}
-	func mac_resize_window() {
-		let a2_height = Int(video_get_a2_height(kimage_ptr))
-		let a2_width = Int(video_get_a2_width(kimage_ptr))
+
+	// User clicked the close box on a non-main window
+	func user_close() {
+		let k = kimage_ptr!
+		EmuThread.shared.post { video_set_active(k, Int32(0)) }
+		if let view = mac_view, !view.closed {
+			x_win!.orderOut(x_win)
+			view.closed = true
+			user_closed = true	// Ignore states already in flight
+		}
+	}
+
+	func mac_resize_window(_ st: Win_state) {
+		let k = kimage_ptr!
+		let a2_height = st.a2_height
+		let a2_width = st.a2_width
 		let ratio = CGFloat(a2_height) / CGFloat(a2_width)
 
 		let cur_width = x_win!.frame.size.width
@@ -125,22 +206,20 @@ class Window_info {
 							height: a2_height)
 		x_win!.setFrame(newframe, display: true, animate: true)
 		mac_view!.initialize()
-			// Must call initialize for the case where the
-			//  status lines were enabled, we need more lines
-		// print("Call video_update_scale from mac_resize_window\n");
-		video_update_scale(kimage_ptr, Int32(x_win!.frame.width),
-						Int32(x_win!.frame.height), 0)
-		video_update_xpos_ypos(kimage_ptr, Int32(x_win!.frame.origin.x),
-						Int32(x_win!.frame.origin.y))
-		//print("Did mac_resize window to \(a2_width), \(a2_height)" +
-		//	"  frame:\(x_win!.frame.width), " +
-		//				"\(x_win!.frame.height)" +
-		//	" ratio:\(ratio)\n")
+		let wf = x_win!.frame
+		EmuThread.shared.post {
+			video_update_scale(k, Int32(wf.width),
+						Int32(wf.height), 0)
+			video_update_xpos_ypos(k, Int32(wf.origin.x),
+						Int32(wf.origin.y))
+		}
 	}
 
 	func update_window_size(width: Int, height: Int) {
-		// print("Call video_update_scale from update_window_size\n");
-		video_update_scale(kimage_ptr, Int32(width), Int32(height), 0);
+		let k = kimage_ptr!
+		EmuThread.shared.post {
+			video_update_scale(k, Int32(width), Int32(height), 0);
+		}
 	}
 }
 
@@ -184,27 +263,32 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 	func windowDidBecomeKey(_ notification: Notification) {
 		if let w = notification.object as? NSWindow {
 			if(w == mainwin_info.x_win) {
-				adb_mainwin_focus(Int32(1));
+				EmuThread.shared.post { adb_mainwin_focus(Int32(1)) }
 				//print("Main window became KEY")
 			}
 		}
 		//print("DidbecomeKey")
 		// If window focus is changing, turn off key repeat
-		adb_kbd_repeat_off()
+		EmuThread.shared.post { adb_kbd_repeat_off() }
 	}
 	func windowDidResignKey(_ notification: Notification) {
 		//print("DidResignKey")
-		adb_kbd_repeat_off()
-		adb_mainwin_focus(Int32(0))
+		EmuThread.shared.post {
+			adb_kbd_repeat_off()
+			adb_mainwin_focus(Int32(0))
+		}
 		CGDisplayShowCursor(CGMainDisplayID())
 	}
 	func windowDidMove(_ notification: Notification) {
 		//print("DidMove")
 		if let w = notification.object as? NSWindow {
 			let win_info = find_win_info(w)
-			video_update_xpos_ypos(win_info.kimage_ptr,
-				Int32(w.frame.origin.x),
-				Int32(w.frame.origin.y))
+			let k = win_info.kimage_ptr!
+			let origin = w.frame.origin
+			EmuThread.shared.post {
+				video_update_xpos_ypos(k, Int32(origin.x),
+							Int32(origin.y))
+			}
 		}
 	}
 
@@ -226,8 +310,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 			NSApp.terminate(window)
 			return true		// Let main window close
 		} else {
-			video_set_active(win_info.kimage_ptr, Int32(0))
-			win_info.update()
+			win_info.user_close()
 			return false
 		}
 	}
@@ -337,21 +420,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 		debugwin_info.set_kimage(kimage_ptr, title: "Debugger",
 							delegate: self)
 
-		mainwin_info.create_window()
-		main_run_loop()
+		mainwin_info.create_window(mainwin_info.read_state())
+		EmuThread.shared.start { [self] in
+			for win in [mainwin_info, debugwin_info] {
+				if let st = win.emu_poll() {
+					DispatchQueue.main.async { win.apply(st) }
+				}
+			}
+		}
 	}
 
-	func main_run_loop() {
-		DispatchQueue.main.asyncAfter(deadline: .now() +
-							.milliseconds(1)) {
-			self.main_run_loop()
-		}
-		let ret = run_16ms()
-		if(ret != 0) {
-			exit(ret);
-		}
-		mainwin_info.update()
-		debugwin_info.update()
-	}
 }
 

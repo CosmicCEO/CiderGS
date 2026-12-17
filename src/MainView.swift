@@ -13,15 +13,13 @@ import MetalKit
 class MainView: MTKView {
 
 	var renderer : MetalRenderer?
-	var rawData : UnsafeMutablePointer<UInt32>!
+	var fb = FrameBuffer()	// Replaced by the owning Window_info
 	var current_flags : UInt = 0
 	var mouse_moved : Bool = false
 	var mac_warp_pointer : Int32 = 0
 	var mac_hide_pointer : Int32 = 0
 	var kimage_ptr : UnsafeMutablePointer<Kimage>!
 	var closed : Bool = false
-	var pixels_per_line = 640
-	var max_height = 600
 
 	let is_cmd = UInt(NSEvent.ModifierFlags.command.rawValue)
 	let is_control = UInt(NSEvent.ModifierFlags.control.rawValue)
@@ -52,6 +50,12 @@ class MainView: MTKView {
 	func windowDidResize(_ notification: Notification) {
 		print("DID RESIZE")
 	}
+	// Run a core call on the emulator thread
+	func emu(_ work: @escaping (UnsafeMutablePointer<Kimage>) -> Void) {
+		let k = kimage_ptr!
+		EmuThread.shared.post { work(k) }
+	}
+
 	override func performKeyEquivalent(with event: NSEvent) -> Bool {
 		let keycode = event.keyCode
 		let is_repeat = event.isARepeat
@@ -63,10 +67,12 @@ class MainView: MTKView {
 			return false
 		}
 		// Otherwise, manually do down, then up, for this key
-		adb_physical_key_update(kimage_ptr, Int32(keycode),
-			UInt32(unicode_key), 0);
-		adb_physical_key_update(kimage_ptr, Int32(keycode),
-			UInt32(unicode_key), 1);
+		emu { k in
+			adb_physical_key_update(k, Int32(keycode),
+				UInt32(unicode_key), 0);
+			adb_physical_key_update(k, Int32(keycode),
+				UInt32(unicode_key), 1);
+		}
 		return true
 	}
 
@@ -102,8 +108,10 @@ class MainView: MTKView {
 			//  ignore those
 			return
 		}
-		adb_physical_key_update(kimage_ptr, Int32(keycode),
-			UInt32(unicode_key), 0);
+		emu { k in
+			adb_physical_key_update(k, Int32(keycode),
+				UInt32(unicode_key), 0);
+		}
 	}
 
 	override func keyUp(with event: NSEvent) {
@@ -111,8 +119,10 @@ class MainView: MTKView {
 		// let is_repeat = event.isARepeat;
 		// print(".keyUp code: \(keycode), repeat: \(is_repeat)")
 		let unicode_key = get_unicode_key_from_event(event)
-		adb_physical_key_update(kimage_ptr, Int32(keycode),
-			UInt32(unicode_key), 1);
+		emu { k in
+			adb_physical_key_update(k, Int32(keycode),
+				UInt32(unicode_key), 1);
+		}
 	}
 
 	override func flagsChanged(with event: NSEvent) {
@@ -135,7 +145,7 @@ class MainView: MTKView {
 		if((flags & is_cmd) != 0) {
 			c025_val |= 0x80;
 		}
-		adb_update_c025_mask(kimage_ptr, c025_val, UInt32(0xc7));
+		emu { k in adb_update_c025_mask(k, c025_val, UInt32(0xc7)) }
 		current_flags = flags
 		//print("flagsChanged: \(flags) and keycode: \(event.keyCode)")
 	}
@@ -184,13 +194,53 @@ class MainView: MTKView {
 
 	func mac_update_mouse(event: NSEvent, buttons_state: Int,
 							buttons_valid: Int) {
-		var warp = Int32(0)
 		var x_width = 0
 		var y_height = 0
-		var x = Int32(0)
-		var y = Int32(0)
-		var do_delta = Int(0)
-		let hide = adb_get_hide_warp_info(kimage_ptr, &warp)
+		let location = event.locationInWindow
+		let delta_x = event.deltaX
+		let delta_y = event.deltaY
+		let view_height = bounds.size.height
+		if(!Context_draw) {
+			// We're letting the Mac scale the window for us,
+			//  so video_scale_mouse*() doesn't know the scale
+			//  factor, so pass it in
+			x_width = Int(bounds.size.width);
+			y_height = Int(view_height);
+		}
+		emu { k in
+			var warp = Int32(0)
+			let hide = adb_get_hide_warp_info(k, &warp)
+			let raw_x = location.x
+			let raw_y = view_height - 1 - location.y
+				// raw_y is 0 at the top of the window now
+			var x = video_scale_mouse_x(k, Int32(raw_x),
+							Int32(x_width))
+			var y = video_scale_mouse_y(k, Int32(raw_y),
+							Int32(y_height))
+			var do_delta = Int(0)
+			if(warp != 0) {
+				do_delta |= 0x1000;	// x,y are deltas
+				x = Int32(delta_x)
+				y = Int32(delta_y)
+			}
+			let ret = adb_update_mouse(k, x, y,
+					Int32(buttons_state),
+					Int32(buttons_valid | do_delta))
+			let warp_x = video_unscale_mouse_x(k,
+				Int32(A2_WINDOW_WIDTH/2), Int32(x_width))
+			let warp_y = video_unscale_mouse_y(k,
+				Int32(A2_WINDOW_HEIGHT/2), Int32(y_height))
+			DispatchQueue.main.async {
+				self.mouse_done(hide: hide, warp: warp,
+					ret: ret, warp_x: CGFloat(warp_x),
+					warp_y: CGFloat(warp_y))
+			}
+		}
+	}
+
+	// Back on the UI thread: hide/warp the host pointer as the core asks
+	func mouse_done(hide: Int32, warp: Int32, ret: Int32,
+					warp_x: CGFloat, warp_y: CGFloat) {
 		if(warp != mac_warp_pointer) {
 			mouse_moved = true
 		}
@@ -199,30 +249,6 @@ class MainView: MTKView {
 			mac_hide_pointer(hide: hide)
 		}
 		mac_hide_pointer = hide
-		let location = event.locationInWindow
-		if(!Context_draw) {
-			// We're letting the Mac scale the window for us,
-			//  so video_scale_mouse*() doesn't know the scale
-			//  factor, so pass it in
-			x_width = Int(bounds.size.width);
-			y_height = Int(bounds.size.height);
-		}
-		let raw_x = location.x
-		let raw_y = bounds.size.height - 1 - location.y
-			// raw_y is 0 at the top of the window now
-		x = video_scale_mouse_x(kimage_ptr, Int32(raw_x),
-						Int32(x_width))
-		y = video_scale_mouse_y(kimage_ptr, Int32(raw_y),
-						Int32(y_height))
-		do_delta = 0;
-		if(mac_warp_pointer != 0) {
-			do_delta |= 0x1000;	// x,y are deltas
-			x = Int32(event.deltaX)
-			y = Int32(event.deltaY)
-		}
-		let ret = adb_update_mouse(kimage_ptr, x, y,
-				Int32(buttons_state),
-				Int32(buttons_valid | do_delta))
 		if(ret != 0) {
 			mouse_moved = true
 		}
@@ -237,14 +263,9 @@ class MainView: MTKView {
 			//  where y=0 is the top of the screen.  We must convert
 			//  window coords (where y=0 is the bottom of the win).
 			mouse_moved = false
-			let warp_x = CGFloat(video_unscale_mouse_x(kimage_ptr,
-				Int32(A2_WINDOW_WIDTH/2), Int32(x_width)))
-			let warp_y = CGFloat(video_unscale_mouse_y(kimage_ptr,
-				Int32(A2_WINDOW_HEIGHT/2), Int32(y_height)))
 			let scr_height = CGDisplayPixelsHigh(CGMainDisplayID());
-			rect1.origin.x = CGFloat(warp_x)
-			rect1.origin.y = bounds.size.height - 1 -
-								CGFloat(warp_y)
+			rect1.origin.x = warp_x
+			rect1.origin.y = bounds.size.height - 1 - warp_y
 			rect1.size.width = 1;
 			rect1.size.height = 0;
 			let screen_rect = win.convertToScreen(rect1)
@@ -252,7 +273,6 @@ class MainView: MTKView {
 							screen_rect.origin.y
 			let cg_loc = CGPoint(x: screen_rect.origin.x,
 				y: CGFloat(screen_rect_y))
-			//print("scr_rect:\(screen_rect)")
 			if(warp != 0) {
 				// Warp to middle of the window
 				CGDisplayMoveCursorToPoint(CGMainDisplayID(),
@@ -269,67 +289,51 @@ class MainView: MTKView {
 			CGDisplayShowCursor(CGMainDisplayID())
 		}
 	}
+	// The frame buffer follows the core's size on the emulator thread; the
+	//  texture follows the frame buffer in draw()
 	func initialize() {
-		//let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)
 		print("Initialize view called")
-		// Get width,height from video.c to handle toggling status lines
-		let width = Int(video_get_a2_width(kimage_ptr))
-		let height = Int(video_get_a2_height(kimage_ptr))
-		//if let screen = NSScreen.main {
-		//	let rect = screen.frame
-		//	width = Int(rect.size.width)
-		//	height = Int(rect.size.height)
-		//}
-		pixels_per_line = width
-		max_height = height
-		//print("pixels_per_line: \(pixels_per_line), " +
-		//		"max_height: \(max_height)")
-
-		// Textures are filled from rawData in draw()
-		rawData?.deallocate()
-		rawData = UnsafeMutablePointer<UInt32>.allocate(
-							capacity: height * width)
-		rawData.initialize(repeating: 0, count: height * width)
-		if let dev = device {
-			renderer?.resize(device: dev, width: width,
-								height: height)
-		}
-		//print("Calling video_update_scale from MainViewinitialize()")
-		let x_width = Int(video_get_x_width(kimage_ptr))
-		let x_height = Int(video_get_x_height(kimage_ptr))
-		video_update_scale(kimage_ptr, Int32(x_width), Int32(x_height),
-								Int32(1))
-		if(Context_draw) {
-			video_set_alpha_mask(UInt32(0xff000000))
-			// Set video.c alpha mask, since 0 means transparent
+		emu { k in
+			video_update_scale(k, Int32(video_get_x_width(k)),
+				Int32(video_get_x_height(k)), Int32(1))
+			if(Context_draw) {
+				video_set_alpha_mask(UInt32(0xff000000))
+				// Set video.c alpha mask, since 0 means
+				//  transparent
+			}
 		}
 	}
 
 	override func draw(_ dirtyRect: NSRect) {
-		renderer?.draw(pixels: rawData, bytesPerRow: pixels_per_line * 4,
-								view: self)
+		renderer?.draw(frame: fb, view: self)
 	}
 
 	@objc func do_config(_ : AnyObject) {
 		// Create a "virtual" F4 press
 		//print("do_config")
 		// Create a keydown for the F4 key (keycode:0x76)
-		adb_physical_key_update(kimage_ptr, Int32(0x76), 0, 0);
+		emu { k in
+			adb_physical_key_update(k, Int32(0x76), 0, 0);
 
-		// and create a keyup for the F4 key (keycode:0x76)
-		adb_physical_key_update(kimage_ptr, Int32(0x76), 0, 1);
+			// and create a keyup for the F4 key (keycode:0x76)
+			adb_physical_key_update(k, Int32(0x76), 0, 1);
+		}
 	}
 
 	@objc func do_copy_text(_ : AnyObject) {
-		// print("do_copy");
-		//let text_buf_cstr = UnsafeMutablePointer<Int8>.allocate(
-		//				capacity: 2100);
-		if let cstr = cfg_text_screen_str() {
-			let str = String(cString: cstr);
-			NSPasteboard.general.clearContents();
-			NSPasteboard.general.setString(str,
-				forType: NSPasteboard.PasteboardType.string);
+		EmuThread.shared.post {
+			if let cstr = cfg_text_screen_str() {
+				let str = String(cString: cstr);
+				DispatchQueue.main.async {
+					self.put_clipboard(str)
+				}
+			}
 		}
+	}
+	func put_clipboard(_ str: String) {
+		NSPasteboard.general.clearContents();
+		NSPasteboard.general.setString(str,
+			forType: NSPasteboard.PasteboardType.string);
 	}
 	@objc func do_paste(_ : AnyObject) {
 		// print("do_paste")
@@ -338,54 +342,16 @@ class MainView: MTKView {
 			print("Cannot paste, nothing in clipboard");
 			return
 		}
-		//print("str: \(str)")
-		for raw_c in str.utf8 {
-			let c = UInt32(raw_c)
-			let ret = adb_paste_add_buf(c)
-			if(ret != 0) {
-				print("Paste too large!")
-				return;
+		let chars = Array(str.utf8)
+		EmuThread.shared.post {
+			for raw_c in chars {
+				let c = UInt32(raw_c)
+				let ret = adb_paste_add_buf(c)
+				if(ret != 0) {
+					print("Paste too large!")
+					return;
+				}
 			}
-		}
-	}
-
-	func mac_update_display() {
-		var valid : Int32
-		var rect : Change_rect
-		var dirty_rect = NSRect.zero
-
-		if(Context_draw) {
-			// We just need to know if there are any changes,
-			//  don't actually do the copies now
-			valid = video_out_query(kimage_ptr);
-			if(valid != 0) {
-				self.setNeedsDisplay(bounds)
-				print("Needs display");
-			}
-			return;
-		}
-		// Otherwise, update rawData in our Bitmap now
-		rect = Change_rect(x:0, y:0, width:0, height:0)
-		for i in 0...MAX_CHANGE_RECTS {		// MAX_CHANGE_RECTS
-			valid = video_out_data(rawData, kimage_ptr,
-				Int32(pixels_per_line), &rect, Int32(i))
-			if(valid == 0) {
-				break
-			}
-			dirty_rect.origin.x = CGFloat(rect.x)
-			dirty_rect.origin.y = bounds.size.height -
-					CGFloat(rect.y) - CGFloat(rect.height)
-			dirty_rect.size.width = CGFloat(rect.width)
-			dirty_rect.size.height = CGFloat(rect.height)
-
-			self.setNeedsDisplay(bounds)
-				// It's necessary to redraw the whole screen,
-				//  there's no mechanism to just redraw part
-				// The coordinates would need transformation
-				//  (since Mac 0,0 is the lower left corner)
-			//print("bounds: w:\(bounds.size.width) " +
-			//			"h:\(bounds.size.height)\n")
-			//self.setNeedsDisplay(dirty_rect)
 		}
 	}
 }
