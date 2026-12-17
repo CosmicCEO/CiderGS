@@ -6,6 +6,30 @@
 	<string>18G103</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Apple II Disk Image</string>
+			<key>CFBundleTypeExtensions</key>
+			<array>
+				<string>dsk</string>
+				<string>do</string>
+				<string>po</string>
+				<string>2mg</string>
+				<string>2img</string>
+				<string>hdv</string>
+				<string>woz</string>
+				<string>nib</string>
+				<string>gz</string>
+				<string>zip</string>
+			</array>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+		</dict>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>KEGSMAC</string>
 	<key>CFBundleIconFile</key>

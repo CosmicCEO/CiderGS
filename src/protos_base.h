@@ -185,6 +185,10 @@ int cfg_partition_find_by_name_or_num(Disk *dsk, const char *in_partnamestr, int
 int cfg_partition_make_list_from_name(const char *namestr);
 int cfg_partition_make_list(int fd);
 int cfg_maybe_insert_disk(int slot, int drive, const char *namestr);
+int cfg_get_setting(int which);
+void cfg_set_setting(int which, int val);
+const char *cfg_mounted_disk_path(int slot, int drive);
+void cfg_eject_disk(int slot, int drive);
 void cfg_insert_disk_dynapro(int slot, int drive, const char *name);
 int cfg_stat(char *path, struct stat *sb, int do_lstat);
 word32 cfg_get_le16(byte *bptr);

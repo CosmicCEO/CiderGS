@@ -38,6 +38,7 @@ class MainView: MTKView {
 		framebufferOnly = true
 		clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
 		renderer = MetalRenderer(view: self)
+		registerForDraggedTypes([.fileURL])
 	}
 
 	convenience init(frame frameRect: NSRect) {
@@ -46,6 +47,23 @@ class MainView: MTKView {
 
 	required init(coder: NSCoder) {
 		super.init(coder: coder)
+	}
+
+	// Dropping disk image files on the window mounts them
+	override func draggingEntered(_ sender: NSDraggingInfo)
+							-> NSDragOperation {
+		return .copy
+	}
+
+	override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+		let urls = sender.draggingPasteboard.readObjects(
+			forClasses: [NSURL.self],
+			options: [.urlReadingFileURLsOnly: true]) as? [URL]
+		guard let paths = urls?.map({ $0.path }), !paths.isEmpty else {
+			return false
+		}
+		Disks.mount(paths: paths)
+		return true
 	}
 
 	func windowDidResize(_ notification: Notification) {

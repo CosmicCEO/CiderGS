@@ -4616,3 +4616,60 @@ cfg_control_panel_update1()
 	return 0;
 }
 
+
+// Accessors for the Mac settings window.  Call only from the emulator thread.
+int
+cfg_get_setting(int which)
+{
+	switch(which) {
+	case 0:
+		return g_limit_speed;
+	case 1:
+		return g_zip_speed_mhz;
+	case 2:
+		return g_status_enable;
+	}
+	return 0;
+}
+
+void
+cfg_set_setting(int which, int val)
+{
+	switch(which) {
+	case 0:
+		g_limit_speed = val;
+		break;
+	case 1:
+		g_zip_speed_mhz = val;
+		break;
+	case 2:
+		g_status_enable = val;
+		break;
+	}
+	g_config_kegs_update_needed = 1;
+}
+
+// Path of the disk image mounted in slot/drive, or "" if the drive is empty
+const char *
+cfg_mounted_disk_path(int slot, int drive)
+{
+	Disk	*dsk;
+
+	if((slot < 5) || (slot > 7) || (drive < 0) ||
+			((slot == 7) && (drive >= MAX_C7_DISKS)) ||
+			((slot < 7) && (drive > 1))) {
+		return "";
+	}
+	dsk = iwm_get_dsk_from_slot_drive(slot, drive);
+	if((dsk->fd < 0) || (dsk->name_ptr == 0)) {
+		return "";
+	}
+	return dsk->name_ptr;
+}
+
+void
+cfg_eject_disk(int slot, int drive)
+{
+	iwm_eject_disk_by_num(slot, drive);
+	g_config_kegs_update_needed = 1;
+}

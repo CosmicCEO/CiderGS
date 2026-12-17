@@ -244,6 +244,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 		}
 		return debugwin_info
 	}
+	@objc func show_settings(_:AnyObject) {
+		SettingsWindow.shared.show()
+	}
+	// Disk images dropped on the Dock icon or opened from the Finder
+	func application(_ application: NSApplication, open urls: [URL]) {
+		Disks.mount(paths: urls.map { $0.path })
+	}
 	@objc func do_about(_:AnyObject) {
 		print("About")
 		if let ver_str = Bundle.main.infoDictionary?[
@@ -335,6 +342,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 			kegs.addItem(withTitle: "About \(appname)",
 				action: #selector(AppDelegate.do_about(_:)),
 				keyEquivalent: "")
+			kegs.addItem(NSMenuItem.separator())
+			kegs.addItem(withTitle: "Settings…",
+				action: #selector(AppDelegate.show_settings(_:)),
+				keyEquivalent: ",")
 			kegs.addItem(NSMenuItem.separator())
 			let quit_item = NSMenuItem(title: "Quit \(appname)",
 				action: #selector(NSApplication.terminate(_:)),
