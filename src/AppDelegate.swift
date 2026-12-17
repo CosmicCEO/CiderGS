@@ -261,7 +261,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 				"CFBundleShortVersionString"] as? String {
 			NSApplication.shared.orderFrontStandardAboutPanel(
 				options: [.applicationVersion: ver_str,
-					.version: "", .applicationName: "KEGS"])
+					.version: "", .applicationName: "CiderGS"])
 		}
 	}
 	func applicationDidFinishLaunching(_ aNotification: Notification) {
@@ -336,7 +336,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 	}
 
 	func set_menu_for_kegs() {
-		let appname = "Kegs"
+		let appname = "CiderGS"
 		if let menu = NSApp.mainMenu {
 			show_menu(menu, depth: 0)
 			menu.removeAllItems()
@@ -441,7 +441,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 		}
 		video_set_palette()
 		kimage_ptr = video_get_kimage(Int32(0))
-		mainwin_info.set_kimage(kimage_ptr, title: "KEGS",
+		mainwin_info.set_kimage(kimage_ptr, title: "CiderGS",
 							delegate: self)
 		kimage_ptr = video_get_kimage(Int32(1))
 		debugwin_info.set_kimage(kimage_ptr, title: "Debugger",

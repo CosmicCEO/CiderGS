@@ -56,7 +56,7 @@ final class EmuThread: @unchecked Sendable {
 				}
 			}
 		}
-		thread.name = "KEGS emulator"
+		thread.name = "CiderGS emulator"
 		thread.qualityOfService = .userInteractive
 		thread.start()
 	}

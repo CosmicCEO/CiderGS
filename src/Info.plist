@@ -31,15 +31,15 @@
 		</dict>
 	</array>
 	<key>CFBundleExecutable</key>
-	<string>KEGSMAC</string>
+	<string>CiderGS</string>
 	<key>CFBundleIconFile</key>
 	<string>kegs.icns</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.provalid.Kegs</string>
+	<string>com.cosmicceo.CiderGS</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Kegs</string>
+	<string>CiderGS</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

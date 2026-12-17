@@ -151,7 +151,7 @@ final class SettingsWindow {
 			let host = NSHostingController(
 						rootView: SettingsView(model: model))
 			let win = NSWindow(contentViewController: host)
-			win.title = "KEGS Settings"
+			win.title = "CiderGS Settings"
 			win.styleMask = [.titled, .closable]
 			win.isReleasedWhenClosed = false
 			window = win
