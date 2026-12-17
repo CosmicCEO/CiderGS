@@ -1,0 +1,41 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Build (Release, arm64)
+        run: |
+          xcodebuild -project CiderGS.xcodeproj -scheme CiderGS \
+            -configuration Release -destination 'platform=macOS,arch=arm64' \
+            -derivedDataPath build ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build
+
+      - name: Verify bundle
+        run: |
+          APP=build/Build/Products/Release/CiderGS.app
+          codesign --verify --deep --strict "$APP"
+          lipo -archs "$APP/Contents/MacOS/CiderGS"
+          test -f "$APP/Contents/Resources/default.metallib"
+
+      - name: Package
+        run: |
+          ditto -c -k --keepParent build/Build/Products/Release/CiderGS.app CiderGS.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CiderGS-macos-arm64
+          path: CiderGS.zip
+          if-no-files-found: error
