@@ -155,7 +155,7 @@ scc_serial_unix_fill_readbuf(dword64 dfcyc, int port, int space_left)
 
 	/* Try reading some bytes */
 	space_left = MY_MIN(space_left, 256);
-	ret = read(fd, tmp_buf, space_left);
+	ret = (int)read(fd, tmp_buf, space_left);
 
 	if(ret > 0) {
 		for(i = 0; i < ret; i++) {
@@ -211,7 +211,7 @@ scc_serial_unix_empty_writebuf(int port)
 			done = 1;
 			break;
 		}
-		ret = write(fd, &(scc_ptr->out_buf[rdptr]), len);
+		ret = (int)write(fd, &(scc_ptr->out_buf[rdptr]), len);
 
 		if(ret <= 0) {
 			done = 1;

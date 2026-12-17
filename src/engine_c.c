@@ -741,7 +741,7 @@ get_itimer()
 #	if defined(__aarch64__)		/* 64-bit ARM architecture */
 		register dword64 ret;
 		asm volatile("mrs %0,CNTVCT_EL0" : "=r"(ret));
-		return ret;
+		return (word32)ret;
 #	else
 		return 0;
 #	endif

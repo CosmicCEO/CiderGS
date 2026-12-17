@@ -2629,7 +2629,8 @@ config_file_to_pipe(Disk *dsk, const char *cmd_ptr, const char *name_ptr)
 			if(pos >= bufsize) {
 				break;
 			}
-			ret = read(output_pipe[0], bufptr + pos, bufsize - pos);
+			ret = (int)read(output_pipe[0], bufptr + pos,
+								bufsize - pos);
 			if(ret <= 0) {
 				break;
 			}
@@ -4450,7 +4451,7 @@ cfg_edit_mode_key(int key)
 		if(g_cfg_edit_type == CFGTYPE_STR) {
 			cfg_file_update_ptr(g_cfg_edit_ptr, new_str, 1);
 		} else if(g_cfg_edit_type == CFGTYPE_INT) {
-			ival = strtol(&g_cfg_edit_buf[0], 0, 0);
+			ival = (int)strtol(&g_cfg_edit_buf[0], 0, 0);
 			iptr = (int *)g_cfg_edit_ptr;
 			cfg_int_update(iptr, ival);
 		}

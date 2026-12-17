@@ -152,7 +152,7 @@ dynatype_detect_file_type(Dynapro_file *fileptr, const char *path_ptr,
 			continue;
 		} else if(c == '#') {
 			// Cadius style encoding: #ff2000 is type=$ff, aux=$2000
-			type_or_aux = strtol(&str[pos], &endstr, 16);
+			type_or_aux = (word32)strtol(&str[pos], &endstr, 16);
 			file_type = (type_or_aux & 0xffffff) | 0x1000000;
 			aux_type = 0;
 			pos += (int)(endstr - str);
@@ -239,7 +239,7 @@ dynatype_comma_arg(const char *str, word32 *type_or_aux_ptr)
 		str++;
 		len++;
 	}
-	val = strtol(str, &endstr, base);
+	val = (word32)strtol(str, &endstr, base);
 	this_len = (int)(endstr - str);
 	if((val == 0) && (this_len < 2) && (base == 0) &&
 							(type_or_aux == 't')) {

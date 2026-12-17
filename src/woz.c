@@ -907,7 +907,7 @@ woz_new_from_woz(Disk *dsk, int disk_525)
 				// This is a valid track
 				dval = tmap_dvals[pos];
 				track_bits = dval >> 32;
-				offset = (dval & 0xffff) << 9;
+				offset = (int)((dval & 0xffff) << 9);
 
 				raw_bytes = (track_bits + 7) >> 3;
 				if(trkptr->unix_len == 0) {

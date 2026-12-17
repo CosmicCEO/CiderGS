@@ -490,7 +490,7 @@ unshk(Disk *dsk, const char *name_str)
 		if(pos >= compr_size) {
 			break;
 		}
-		ret = read(fd, cptr + pos, compr_size - pos);
+		ret = (int)read(fd, cptr + pos, compr_size - pos);
 		if(ret <= 0) {
 			break;
 		}

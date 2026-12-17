@@ -265,7 +265,7 @@ hid_device_callback(void *ptr, IOReturn result, void *sender,
 	element = IOHIDValueGetElement(value);
 	usage_page = IOHIDElementGetUsagePage(element);
 	usage = IOHIDElementGetUsage(element);
-	ival = IOHIDValueGetIntegerValue(value);
+	ival = (int)IOHIDValueGetIntegerValue(value);
 #if 0
 	printf(" usage_page:%d, usage:%d, value:%d\n", usage_page, usage, ival);
 #endif
