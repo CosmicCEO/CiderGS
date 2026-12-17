@@ -423,6 +423,20 @@ do_reset()
 	g_stepping = 0;
 }
 
+// Power-cycle: clear all RAM (BRAM is battery-backed, so it stays), set the
+//  ROM03 power-on bit so the ROM does a cold start, then reset as usual
+void
+do_hard_reset()
+{
+	printf("Hard reset\n");
+	memset(g_memory_ptr, 0, g_mem_size_total);
+	memset(g_slow_memory_ptr, 0, 128*1024);
+	if(g_rom_version >= 3) {
+		g_c036_val_speed |= 0x40;
+	}
+	do_reset();
+}
+
 #define CHECK(start, var, value, var1, var2)				\
 	var2 = PTR2WORD(&(var));					\
 	var1 = PTR2WORD((start));					\

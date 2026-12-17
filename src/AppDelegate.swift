@@ -244,6 +244,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 		}
 		return debugwin_info
 	}
+	// Power-cycle the emulated Apple IIgs
+	@objc func menu_hard_reset(_:AnyObject) {
+		EmuThread.shared.post { do_hard_reset() }
+	}
 	@objc func show_settings(_:AnyObject) {
 		SettingsWindow.shared.show()
 	}
@@ -343,6 +347,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 				action: #selector(AppDelegate.do_about(_:)),
 				keyEquivalent: "")
 			kegs.addItem(NSMenuItem.separator())
+			kegs.addItem(withTitle: "Hard Reset",
+				action: #selector(AppDelegate.menu_hard_reset(_:)),
+				keyEquivalent: "")
 			kegs.addItem(withTitle: "Settings…",
 				action: #selector(AppDelegate.show_settings(_:)),
 				keyEquivalent: ",")

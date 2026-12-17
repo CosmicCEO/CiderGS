@@ -527,6 +527,7 @@ void show_regs_act(Engine_reg *eptr);
 void show_regs(void);
 void my_exit(int ret);
 void do_reset(void);
+void do_hard_reset(void);
 byte *memalloc_align(int size, int skip_amt, void **alloc_ptr);
 void memory_ptr_init(void);
 int parse_argv(int argc, char **argv, int slashes_to_find);
