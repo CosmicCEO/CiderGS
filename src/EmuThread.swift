@@ -54,6 +54,7 @@ final class FrameBuffer {
 	var pixels : UnsafeMutablePointer<UInt32>? = nil
 	var width = 0
 	var height = 0
+	var dirty = false	// New pixels since the last draw
 
 	// Caller holds lock
 	func resize(width: Int, height: Int) {

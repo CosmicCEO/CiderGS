@@ -86,6 +86,7 @@ class Window_info {
 					break
 				}
 				st.frame_changed = true
+				frame.dirty = true
 			}
 			frame.lock.unlock()
 			if(adb_get_copy_requested() != 0),
@@ -166,8 +167,6 @@ class Window_info {
 				view.closed = false
 				x_win!.orderFront(x_win)
 				x_win!.makeKey()		// Move to front
-			} else if(st.active != 0 && st.frame_changed) {
-				view.needsDisplay = true
 			}
 			if(st.active != 0 && !view.closed) {
 				if let text = st.copy_text {

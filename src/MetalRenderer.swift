@@ -17,6 +17,7 @@ final class MetalRenderer {
 	private var next = 0
 	private var width = 0
 	private var height = 0
+	private var lastSize = CGSize.zero
 
 	struct Params {
 		var tex_size : SIMD2<Float>
@@ -61,8 +62,14 @@ final class MetalRenderer {
 		self.height = height
 	}
 
+	// Called on every display refresh; presents only if the emulator has
+	//  produced a new frame (or the drawable was resized and needs refilling)
 	func draw(frame: FrameBuffer, view: MTKView) {
-		guard let device = view.device,
+		frame.lock.lock()
+		let needed = frame.dirty || view.drawableSize != lastSize
+		frame.lock.unlock()
+		guard needed,
+			let device = view.device,
 			let drawable = view.currentDrawable,
 			let pass = view.currentRenderPassDescriptor,
 			let cb = queue.makeCommandBuffer(),
@@ -88,6 +95,8 @@ final class MetalRenderer {
 		tex.replace(region: MTLRegionMake2D(0, 0, width, height),
 			mipmapLevel: 0, withBytes: pixels,
 			bytesPerRow: width * 4)
+		frame.dirty = false
+		lastSize = view.drawableSize
 		frame.lock.unlock()
 
 		var params = Params(

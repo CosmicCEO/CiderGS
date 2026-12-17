@@ -31,9 +31,10 @@ class MainView: MTKView {
 	override init(frame frameRect: NSRect, device: MTLDevice?) {
 		super.init(frame: frameRect,
 					device: device ?? MTLCreateSystemDefaultDevice())
-		// Redraw only when mac_update_display() calls setNeedsDisplay
-		isPaused = true
-		enableSetNeedsDisplay = true
+		// Draw on every display refresh; draw() skips refreshes with no
+		//  new emulator frame
+		isPaused = false
+		enableSetNeedsDisplay = false
 		framebufferOnly = true
 		clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
 		renderer = MetalRenderer(view: self)
