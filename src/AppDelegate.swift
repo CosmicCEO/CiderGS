@@ -236,6 +236,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
 	var mainwin_info = Window_info();
 	var debugwin_info = Window_info();
+	let game_input = GameInput()
 
 	func find_win_info(_ window: NSWindow) -> Window_info {
 		if(mainwin_info.x_win == window) {
@@ -429,6 +430,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 							delegate: self)
 
 		mainwin_info.create_window(mainwin_info.emu.read_state())
+		game_input.start()
 		let wins = [mainwin_info, debugwin_info]
 		let emus = wins.map { $0.emu! }
 		EmuThread.shared.start {

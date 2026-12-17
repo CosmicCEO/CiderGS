@@ -43,6 +43,7 @@
 		87FF40C320F0C94E04E8572C /* MainMenu.nib */ = {isa = PBXBuildFile; fileRef = 975638D74F18053591E407C7; };
 		379AD41405684CC6429E43CE /* MetalRenderer.swift */ = {isa = PBXBuildFile; fileRef = 85F9DB29AC412D43405D5FA9; };
 		8E61172B4C447E01702537AD /* EmuThread.swift */ = {isa = PBXBuildFile; fileRef = 6C5BE4E376C52027AC5147E4; };
+		0296DC567534DD0790121358 /* GameInput.swift */ = {isa = PBXBuildFile; fileRef = 327AB4ADD96FD1C9C3933D7B; };
 		8FDBAC1B5B59A76BAD9B3A31 /* Shaders.metal */ = {isa = PBXBuildFile; fileRef = EEA621ABD0D1EDCBC011709D; };
 /* End PBXBuildFile section */
 
@@ -86,6 +87,7 @@
 		7F6D01D6546BCD07518D8398 /* KEGSMAC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KEGSMAC.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		85F9DB29AC412D43405D5FA9 /* MetalRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = src/MetalRenderer.swift; sourceTree = SOURCE_ROOT; };
 		6C5BE4E376C52027AC5147E4 /* EmuThread.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = src/EmuThread.swift; sourceTree = SOURCE_ROOT; };
+		327AB4ADD96FD1C9C3933D7B /* GameInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = src/GameInput.swift; sourceTree = SOURCE_ROOT; };
 		EEA621ABD0D1EDCBC011709D /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = src/Shaders.metal; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
@@ -131,6 +133,7 @@
 				EEA621ABD0D1EDCBC011709D,
 				85F9DB29AC412D43405D5FA9,
 				6C5BE4E376C52027AC5147E4,
+				327AB4ADD96FD1C9C3933D7B,
 				6A2CA17086B09DD7F98D9C79,
 				D2EE6C827C62D138BDA5F901,
 				975638D74F18053591E407C7,
@@ -193,14 +196,15 @@
 				8FDBAC1B5B59A76BAD9B3A31,
 				379AD41405684CC6429E43CE,
 				8E61172B4C447E01702537AD,
+				0296DC567534DD0790121358,
 			); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
 		27215BEB910BA504F03CFB6F /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; ENABLE_STRICT_OBJC_MSGSEND = YES; GCC_C_LANGUAGE_STANDARD = gnu17; MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; ENABLE_USER_SCRIPT_SANDBOXING = NO; DEAD_CODE_STRIPPING = YES; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; GCC_OPTIMIZATION_LEVEL = 0; MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;}; name = Debug; };
 		2FDC84E905F8E643EE1884BD /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; ENABLE_STRICT_OBJC_MSGSEND = YES; GCC_C_LANGUAGE_STANDARD = gnu17; MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; ENABLE_USER_SCRIPT_SANDBOXING = NO; DEAD_CODE_STRIPPING = YES; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_OPTIMIZATION_LEVEL = "-O"; GCC_OPTIMIZATION_LEVEL = 2;}; name = Release; };
-		5AF3EE45171718374DFFC705 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual; COMBINE_HIDPI_IMAGES = YES; ENABLE_HARDENED_RUNTIME = YES; GCC_PREPROCESSOR_DEFINITIONS = (MAC, "$(inherited)"); HEADER_SEARCH_PATHS = "$(SRCROOT)/src"; INFOPLIST_FILE = src/Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks"); OTHER_LDFLAGS = ("-framework", IOKit, "-framework", CoreAudio, "-framework", AudioToolbox); PRODUCT_BUNDLE_IDENTIFIER = com.provalid.Kegs; PRODUCT_MODULE_NAME = Kegs; PRODUCT_NAME = KEGSMAC; SWIFT_OBJC_BRIDGING_HEADER = "src/Kegs-Bridging-Header.h"; SWIFT_VERSION = 6.0;}; name = Debug; };
-		5CFA188EA7F352255591A33B /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual; COMBINE_HIDPI_IMAGES = YES; ENABLE_HARDENED_RUNTIME = YES; GCC_PREPROCESSOR_DEFINITIONS = (MAC, "$(inherited)"); HEADER_SEARCH_PATHS = "$(SRCROOT)/src"; INFOPLIST_FILE = src/Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks"); OTHER_LDFLAGS = ("-framework", IOKit, "-framework", CoreAudio, "-framework", AudioToolbox); PRODUCT_BUNDLE_IDENTIFIER = com.provalid.Kegs; PRODUCT_MODULE_NAME = Kegs; PRODUCT_NAME = KEGSMAC; SWIFT_OBJC_BRIDGING_HEADER = "src/Kegs-Bridging-Header.h"; SWIFT_VERSION = 6.0;}; name = Release; };
+		5AF3EE45171718374DFFC705 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual; COMBINE_HIDPI_IMAGES = YES; ENABLE_HARDENED_RUNTIME = YES; GCC_PREPROCESSOR_DEFINITIONS = (MAC, "$(inherited)"); HEADER_SEARCH_PATHS = "$(SRCROOT)/src"; INFOPLIST_FILE = src/Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks"); OTHER_LDFLAGS = ("-framework", CoreAudio, "-framework", AudioToolbox); PRODUCT_BUNDLE_IDENTIFIER = com.provalid.Kegs; PRODUCT_MODULE_NAME = Kegs; PRODUCT_NAME = KEGSMAC; SWIFT_OBJC_BRIDGING_HEADER = "src/Kegs-Bridging-Header.h"; SWIFT_VERSION = 6.0;}; name = Debug; };
+		5CFA188EA7F352255591A33B /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual; COMBINE_HIDPI_IMAGES = YES; ENABLE_HARDENED_RUNTIME = YES; GCC_PREPROCESSOR_DEFINITIONS = (MAC, "$(inherited)"); HEADER_SEARCH_PATHS = "$(SRCROOT)/src"; INFOPLIST_FILE = src/Info.plist; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks"); OTHER_LDFLAGS = ("-framework", CoreAudio, "-framework", AudioToolbox); PRODUCT_BUNDLE_IDENTIFIER = com.provalid.Kegs; PRODUCT_MODULE_NAME = Kegs; PRODUCT_NAME = KEGSMAC; SWIFT_OBJC_BRIDGING_HEADER = "src/Kegs-Bridging-Header.h"; SWIFT_VERSION = 6.0;}; name = Release; };
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
