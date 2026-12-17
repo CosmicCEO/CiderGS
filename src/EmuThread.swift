@@ -9,21 +9,36 @@
 
 import Foundation
 
-final class EmuThread {
+// The core's Kimage pointers are only dereferenced on the emulator thread, so
+//  they may be passed to it.
+struct KPtr: @unchecked Sendable {
+	let ptr : UnsafeMutablePointer<Kimage>
+}
+
+final class EmuThread: @unchecked Sendable {
+	// Sendable by hand: pending is only touched while holding lock
 	static let shared = EmuThread()
 	private let lock = NSLock()
-	private var pending : [() -> Void] = []
+	private var pending : [@Sendable () -> Void] = []
 
 	// Queue work for the emulator thread.  Safe from any thread.
-	func post(_ work: @escaping () -> Void) {
+	func post(_ work: @escaping @Sendable () -> Void) {
 		lock.lock()
 		pending.append(work)
 		lock.unlock()
 	}
 
+	// Queue work that takes a core image pointer
+	func post(_ k: UnsafeMutablePointer<Kimage>,
+			_ work: @escaping @Sendable (UnsafeMutablePointer<Kimage>)
+								-> Void) {
+		let kp = KPtr(ptr: k)
+		post { work(kp.ptr) }
+	}
+
 	// Run the emulator.  afterFrame runs on the emulator thread after each
 	//  run_16ms(); run_16ms() sleeps to pace itself to real time.
-	func start(afterFrame: @escaping () -> Void) {
+	func start(afterFrame: @escaping @Sendable () -> Void) {
 		let thread = Thread { [self] in
 			while true {
 				lock.lock()
@@ -49,7 +64,8 @@ final class EmuThread {
 
 // The Apple II screen as RGBX pixels.  The emulator thread updates it in
 //  place; the UI thread copies it to a texture.  Both hold lock meanwhile.
-final class FrameBuffer {
+final class FrameBuffer: @unchecked Sendable {
+	// Sendable by hand: every field is only touched while holding lock
 	let lock = NSLock()
 	var pixels : UnsafeMutablePointer<UInt32>? = nil
 	var width = 0

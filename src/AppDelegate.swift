@@ -28,32 +28,20 @@ struct Win_state {
 	var copy_text : String? = nil
 }
 
-class Window_info {
-	var x_win : NSWindow? = nil
-	var mac_view : MainView? = nil
-	var kimage_ptr : UnsafeMutablePointer<Kimage>! = nil
-	var title : String = ""
-	var app_delegate : AppDelegate! = nil
-	var mac_a2_height : Int = 0
-	var user_closed = false
+// Emulator-thread half of a window: everything here touches the core, so it is
+//  only used on the emulator thread (read_state() also before it starts).
+final class Win_emu: @unchecked Sendable {
+	let kimage_ptr : UnsafeMutablePointer<Kimage>
 	let frame = FrameBuffer()
-	var last_active = Int32(-1)	// Emulator thread only, from here...
-	var last_a2_height = 0		// ...to here
+	var last_active = Int32(-1)
+	var last_a2_height = 0
 
-//	init(_ new_is_main: Bool) {
-//		is_main = new_is_main
-//	}
-
-	func set_kimage(_ kimage_ptr : UnsafeMutablePointer<Kimage>!,
-				title: String, delegate: AppDelegate!) {
+	init(_ kimage_ptr: UnsafeMutablePointer<Kimage>) {
 		self.kimage_ptr = kimage_ptr
-		self.title = title
-		self.app_delegate = delegate
 	}
 
-	// Reads the core: call only on the emulator thread (or before it starts)
 	func read_state() -> Win_state {
-		let k = kimage_ptr!
+		let k = kimage_ptr
 		var st = Win_state()
 		st.active = video_get_active(k)
 		st.a2_width = Int(video_get_a2_width(k))
@@ -65,10 +53,10 @@ class Window_info {
 		return st
 	}
 
-	// Emulator thread, after each run_16ms().  Copies any new Apple II
-	//  pixels into frame; returns the state to send to the UI thread, or
-	//  nil if nothing it cares about changed.
-	func emu_poll() -> Win_state? {
+	// After each run_16ms().  Copies any new Apple II pixels into frame;
+	//  returns the state to send to the UI thread, or nil if nothing it
+	//  cares about changed.
+	func poll() -> Win_state? {
 		var st = read_state()
 		if(st.active != 0) {
 			var rect = Change_rect(x:0, y:0, width:0, height:0)
@@ -101,9 +89,29 @@ class Window_info {
 		last_a2_height = st.a2_height
 		return changed ? st : nil
 	}
+}
+
+@MainActor
+class Window_info {
+	var x_win : NSWindow? = nil
+	var mac_view : MainView? = nil
+	var emu : Win_emu! = nil
+	var title : String = ""
+	var app_delegate : AppDelegate! = nil
+	var mac_a2_height : Int = 0
+	var user_closed = false
+
+	var kimage_ptr : UnsafeMutablePointer<Kimage> { emu.kimage_ptr }
+
+	func set_kimage(_ kimage_ptr : UnsafeMutablePointer<Kimage>!,
+				title: String, delegate: AppDelegate!) {
+		self.emu = Win_emu(kimage_ptr)
+		self.title = title
+		self.app_delegate = delegate
+	}
 
 	func create_window(_ st: Win_state) {
-		let k = kimage_ptr!
+		let k = kimage_ptr
 		let width = st.x_width
 		let height = st.x_height
 		let windowRect = NSRect(x: st.x_xpos, y: st.x_ypos, width: width,
@@ -123,7 +131,7 @@ class Window_info {
 		view = MainView(frame: viewRect)
 		print("About to set kimage_ptr");
 		view.kimage_ptr = kimage_ptr;
-		view.fb = frame
+		view.fb = emu.frame
 		print("About to call initialize");
 		view.initialize()
 		view.closed = false 
@@ -136,7 +144,7 @@ class Window_info {
 		window.showsToolbarButton = true
 		window.contentAspectRatio = NSSize(width: width, height: height)
 
-		EmuThread.shared.post {
+		EmuThread.shared.post(k) { k in
 			video_set_active(k, Int32(1))
 			video_update_scale(k, Int32(width), Int32(height),
 									Int32(1))
@@ -181,8 +189,8 @@ class Window_info {
 
 	// User clicked the close box on a non-main window
 	func user_close() {
-		let k = kimage_ptr!
-		EmuThread.shared.post { video_set_active(k, Int32(0)) }
+		let k = kimage_ptr
+		EmuThread.shared.post(k) { k in video_set_active(k, Int32(0)) }
 		if let view = mac_view, !view.closed {
 			x_win!.orderOut(x_win)
 			view.closed = true
@@ -191,7 +199,7 @@ class Window_info {
 	}
 
 	func mac_resize_window(_ st: Win_state) {
-		let k = kimage_ptr!
+		let k = kimage_ptr
 		let a2_height = st.a2_height
 		let a2_width = st.a2_width
 		let ratio = CGFloat(a2_height) / CGFloat(a2_width)
@@ -206,7 +214,7 @@ class Window_info {
 		x_win!.setFrame(newframe, display: true, animate: true)
 		mac_view!.initialize()
 		let wf = x_win!.frame
-		EmuThread.shared.post {
+		EmuThread.shared.post(k) { k in
 			video_update_scale(k, Int32(wf.width),
 						Int32(wf.height), 0)
 			video_update_xpos_ypos(k, Int32(wf.origin.x),
@@ -215,14 +223,15 @@ class Window_info {
 	}
 
 	func update_window_size(width: Int, height: Int) {
-		let k = kimage_ptr!
-		EmuThread.shared.post {
+		let k = kimage_ptr
+		EmuThread.shared.post(k) { k in
 			video_update_scale(k, Int32(width), Int32(height), 0);
 		}
 	}
 }
 
-@NSApplicationMain
+@main
+@MainActor
 class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
 	var mainwin_info = Window_info();
@@ -282,9 +291,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 		//print("DidMove")
 		if let w = notification.object as? NSWindow {
 			let win_info = find_win_info(w)
-			let k = win_info.kimage_ptr!
+			let k = win_info.kimage_ptr
 			let origin = w.frame.origin
-			EmuThread.shared.post {
+			EmuThread.shared.post(k) { k in
 				video_update_xpos_ypos(k, Int32(origin.x),
 							Int32(origin.y))
 			}
@@ -419,10 +428,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 		debugwin_info.set_kimage(kimage_ptr, title: "Debugger",
 							delegate: self)
 
-		mainwin_info.create_window(mainwin_info.read_state())
-		EmuThread.shared.start { [self] in
-			for win in [mainwin_info, debugwin_info] {
-				if let st = win.emu_poll() {
+		mainwin_info.create_window(mainwin_info.emu.read_state())
+		let wins = [mainwin_info, debugwin_info]
+		let emus = wins.map { $0.emu! }
+		EmuThread.shared.start {
+			for (win, emu) in zip(wins, emus) {
+				if let st = emu.poll() {
 					DispatchQueue.main.async { win.apply(st) }
 				}
 			}

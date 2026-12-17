@@ -8,6 +8,7 @@
 
 import MetalKit
 
+@MainActor
 final class MetalRenderer {
 	private let queue : MTLCommandQueue
 	private let pipeline : MTLRenderPipelineState

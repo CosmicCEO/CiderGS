@@ -52,9 +52,8 @@ class MainView: MTKView {
 		print("DID RESIZE")
 	}
 	// Run a core call on the emulator thread
-	func emu(_ work: @escaping (UnsafeMutablePointer<Kimage>) -> Void) {
-		let k = kimage_ptr!
-		EmuThread.shared.post { work(k) }
+	func emu(_ work: @escaping @Sendable (UnsafeMutablePointer<Kimage>) -> Void) {
+		EmuThread.shared.post(kimage_ptr!, work)
 	}
 
 	override func performKeyEquivalent(with event: NSEvent) -> Bool {
@@ -130,22 +129,23 @@ class MainView: MTKView {
 		let flags = event.modifierFlags.rawValue &
 				(is_cmd | is_control | is_shift | is_capslock |
 								is_option)
-		var c025_val = UInt32(0);
+		var c025 = UInt32(0);
 		if((flags & is_shift) != 0) {
-			c025_val |= 1;
+			c025 |= 1;
 		}
 		if((flags & is_control) != 0) {
-			c025_val |= 2;
+			c025 |= 2;
 		}
 		if((flags & is_capslock) != 0) {
-			c025_val |= 4;
+			c025 |= 4;
 		}
 		if((flags & is_option) != 0) {
-			c025_val |= 0x40;
+			c025 |= 0x40;
 		}
 		if((flags & is_cmd) != 0) {
-			c025_val |= 0x80;
+			c025 |= 0x80;
 		}
+		let c025_val = c025
 		emu { k in adb_update_c025_mask(k, c025_val, UInt32(0xc7)) }
 		current_flags = flags
 		//print("flagsChanged: \(flags) and keycode: \(event.keyCode)")
@@ -195,19 +195,15 @@ class MainView: MTKView {
 
 	func mac_update_mouse(event: NSEvent, buttons_state: Int,
 							buttons_valid: Int) {
-		var x_width = 0
-		var y_height = 0
 		let location = event.locationInWindow
 		let delta_x = event.deltaX
 		let delta_y = event.deltaY
 		let view_height = bounds.size.height
-		if(!Context_draw) {
-			// We're letting the Mac scale the window for us,
-			//  so video_scale_mouse*() doesn't know the scale
-			//  factor, so pass it in
-			x_width = Int(bounds.size.width);
-			y_height = Int(view_height);
-		}
+		// We're letting the Mac scale the window for us, so
+		//  video_scale_mouse*() doesn't know the scale factor, so pass
+		//  it in
+		let x_width = Context_draw ? 0 : Int(bounds.size.width)
+		let y_height = Context_draw ? 0 : Int(view_height)
 		emu { k in
 			var warp = Int32(0)
 			let hide = adb_get_hide_warp_info(k, &warp)
