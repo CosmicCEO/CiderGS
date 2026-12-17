@@ -41,6 +41,8 @@
 		8242E3823350B4D0CEAF7810 /* AppDelegate.swift */ = {isa = PBXBuildFile; fileRef = 71A555F780FD4000F9042542; };
 		0C835C966389C98813748FD3 /* MainView.swift */ = {isa = PBXBuildFile; fileRef = A5ADFC0DFF324F3BD891BFFD; };
 		87FF40C320F0C94E04E8572C /* MainMenu.nib */ = {isa = PBXBuildFile; fileRef = 975638D74F18053591E407C7; };
+		379AD41405684CC6429E43CE /* MetalRenderer.swift */ = {isa = PBXBuildFile; fileRef = 85F9DB29AC412D43405D5FA9; };
+		8FDBAC1B5B59A76BAD9B3A31 /* Shaders.metal */ = {isa = PBXBuildFile; fileRef = EEA621ABD0D1EDCBC011709D; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -81,6 +83,8 @@
 		6A2CA17086B09DD7F98D9C79 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = src/Info.plist; sourceTree = SOURCE_ROOT; };
 		D2EE6C827C62D138BDA5F901 /* Kegs-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = src/Kegs-Bridging-Header.h; sourceTree = SOURCE_ROOT; };
 		7F6D01D6546BCD07518D8398 /* KEGSMAC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KEGSMAC.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		85F9DB29AC412D43405D5FA9 /* MetalRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = src/MetalRenderer.swift; sourceTree = SOURCE_ROOT; };
+		EEA621ABD0D1EDCBC011709D /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = src/Shaders.metal; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -122,6 +126,8 @@
 				D646E52D5BF4E06783491896,
 				71A555F780FD4000F9042542,
 				A5ADFC0DFF324F3BD891BFFD,
+				EEA621ABD0D1EDCBC011709D,
+				85F9DB29AC412D43405D5FA9,
 				6A2CA17086B09DD7F98D9C79,
 				D2EE6C827C62D138BDA5F901,
 				975638D74F18053591E407C7,
@@ -181,6 +187,8 @@
 				0D0781798199F835C63490ED,
 				8242E3823350B4D0CEAF7810,
 				0C835C966389C98813748FD3,
+				8FDBAC1B5B59A76BAD9B3A31,
+				379AD41405684CC6429E43CE,
 			); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 

@@ -8,11 +8,11 @@
 import Cocoa
 import CoreGraphics
 import AudioToolbox
+import MetalKit
 
-class MainView: NSView {
+class MainView: MTKView {
 
-	var bitmapContext : CGContext!
-	var bitmapData : UnsafeMutableRawPointer!
+	var renderer : MetalRenderer?
 	var rawData : UnsafeMutablePointer<UInt32>!
 	var current_flags : UInt = 0
 	var mouse_moved : Bool = false
@@ -30,11 +30,22 @@ class MainView: NSView {
 	let is_option = NSEvent.ModifierFlags.option.rawValue
 
 
-	override init(frame frameRect: NSRect) {
-		super.init(frame: frameRect)
+	override init(frame frameRect: NSRect, device: MTLDevice?) {
+		super.init(frame: frameRect,
+					device: device ?? MTLCreateSystemDefaultDevice())
+		// Redraw only when mac_update_display() calls setNeedsDisplay
+		isPaused = true
+		enableSetNeedsDisplay = true
+		framebufferOnly = true
+		clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+		renderer = MetalRenderer(view: self)
 	}
 
-	required init?(coder: NSCoder) {
+	convenience init(frame frameRect: NSRect) {
+		self.init(frame: frameRect, device: nil)
+	}
+
+	required init(coder: NSCoder) {
 		super.init(coder: coder)
 	}
 
@@ -274,21 +285,15 @@ class MainView: NSView {
 		//print("pixels_per_line: \(pixels_per_line), " +
 		//		"max_height: \(max_height)")
 
-		let color_space = CGDisplayCopyColorSpace(CGMainDisplayID())
-		//let colorSpace = CGColorSpaceCreateDeviceRGB()
-		bitmapContext = CGContext(data: nil, width: width,
-			height: height, bitsPerComponent: 8,
-			bytesPerRow: width * 4,
-			space: color_space,
-			bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
-
-		//CGImageAlphaInfo.noneSkipLast.rawValue
-		bitmapData = bitmapContext.data!
-		// Set the intial value of the data to black (0)
-		bitmapData.initializeMemory(as: UInt32.self, repeating: 0,
-						count: height * width)
-		rawData = bitmapData.bindMemory(to: UInt32.self,
-						capacity: height * width)
+		// Textures are filled from rawData in draw()
+		rawData?.deallocate()
+		rawData = UnsafeMutablePointer<UInt32>.allocate(
+							capacity: height * width)
+		rawData.initialize(repeating: 0, count: height * width)
+		if let dev = device {
+			renderer?.resize(device: dev, width: width,
+								height: height)
+		}
 		//print("Calling video_update_scale from MainViewinitialize()")
 		let x_width = Int(video_get_x_width(kimage_ptr))
 		let x_height = Int(video_get_x_height(kimage_ptr))
@@ -301,34 +306,8 @@ class MainView: NSView {
 	}
 
 	override func draw(_ dirtyRect: NSRect) {
-		var rect : Change_rect
-		//super.draw(dirtyRect)
-			// Documentation says super.draw not needed...
-		// Draw the current image buffer to the screen
-		let context = NSGraphicsContext.current!.cgContext
-		if(!Context_draw) {
-			// Safe, simple drawing
-			let image = bitmapContext.makeImage()!
-			context.draw(image, in: bounds)
-				// The above call does the actual copy of
-				//  data to the screen, and can take a while
-			//print("Draw, bounds:\(bounds), dirtyr:\(dirtyRect)")
-		} else {
-			// Unsafe, more direct drawing by peeking into
-			// NSGraphicsContext.current.data
-			if let data = context.data {
-				rect = Change_rect(x:0, y:0,
-					width:Int32(context.width),
-					height:Int32(context.height));
-				video_update_scale(kimage_ptr,
-					Int32(context.width),
-					Int32(context.height), Int32(0))
-				video_out_data_scaled(data, kimage_ptr,
-					Int32(context.bytesPerRow/4), &rect);
-				video_out_done(kimage_ptr);
-				print("Did out_data_scaled, rect:\(rect)");
-			}
-		}
+		renderer?.draw(pixels: rawData, bytesPerRow: pixels_per_line * 4,
+								view: self)
 	}
 
 	@objc func do_config(_ : AnyObject) {
