@@ -260,7 +260,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 		if let ver_str = Bundle.main.infoDictionary?[
 				"CFBundleShortVersionString"] as? String {
 			NSApplication.shared.orderFrontStandardAboutPanel(
-				options: [.applicationVersion: ver_str,
+				options: [.applicationVersion: "\(ver_str) (KEGS 1.38)",
 					.version: "", .applicationName: "CiderGS"])
 		}
 	}

@@ -1,5 +1,7 @@
 # CiderGS
 
+**Version 1.0**, based on KEGS 1.38.
+
 A native Apple Silicon fork of [KEGS](https://kegs.sourceforge.net/) 1.38, the Apple IIgs emulator by Kent Dickey.
 
 The emulation core is unchanged KEGS. The Mac front end is rewritten around Metal, a dedicated emulator thread, Swift 6, GameController, and a native settings window with drag-and-drop disk mounting.
