@@ -1,6 +1,6 @@
 # CiderGS
 
-**Version 1.0**, based on KEGS 1.38.
+**Version 1.0.1**, based on KEGS 1.38.
 
 A native Apple Silicon fork of [KEGS](https://kegs.sourceforge.net/) 1.38, the Apple IIgs emulator by Kent Dickey.
 
