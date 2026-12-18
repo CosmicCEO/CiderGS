@@ -49,7 +49,7 @@ The IOKit HID joystick code is gone, including its main-thread writes to core gl
 ### 7. Settings window and disk mounting (`SettingsWindow.swift`, `Disks.swift`)
 - `CiderGS > Settings…` (Cmd-,) is a SwiftUI window with CPU speed, ZipGS speed, a status-lines switch, and the S5/S6/S7 drives with Choose… and Eject. It refreshes once a second from the core, so disks mounted from the F4 panel show up too.
 - Dropping image files on the emulator window, dropping them on the Dock icon, or opening them from the Finder mounts them. `Info.plist` declares document types for `dsk do po 2mg 2img hdv woz nib gz zip`.
-- The drive is chosen by image size: up to ~300 KB goes to the 5.25" slot (S6), up to ~1.7 MB to the 3.5" slot (S5), larger to the SmartPort hard-disk slot (S7). The first empty drive in that slot is used, otherwise drive 1 is replaced. `.gz` and `.zip` images always go to S6, because their real size is unknown without unpacking; use Choose… for those.
+- The drive is chosen from what the image holds (`DiskKind.swift`): 5.25" sizes (up to ~300 KB: 140 KB `.dsk/.do/.po`, `.nib`, `.d13`) go to S6; 800 KB and 400 KB images go to the 3.5" slot S5; anything else, such as a 1.44 MB or 1600 KB image or a larger `.hdv`/`.2mg`, goes to a SmartPort hard-disk slot S7. 2IMG headers are read (block count or data length), WOZ files use their disk-type field, and `.gz` and `.zip` use the unpacked size. The first empty drive in the slot is used, otherwise drive 1 is replaced. `tests/disk_kind/main.swift` checks the rules, and CI runs it.
 - The core is reached through four small accessors added to `config.c` (`cfg_get_setting`, `cfg_set_setting`, `cfg_mounted_disk_path`, `cfg_eject_disk`), which also mark the config for auto-update.
 
 ### 8. Hard Reset

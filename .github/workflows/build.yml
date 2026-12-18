@@ -17,6 +17,11 @@ jobs:
           xcodebuild -version
           swift --version
 
+      - name: Test disk-image classifier
+        run: |
+          swiftc src/DiskKind.swift tests/disk_kind/main.swift -o disk_kind_test
+          ./disk_kind_test
+
       - name: Build (Release, arm64)
         run: |
           xcodebuild -project CiderGS.xcodeproj -scheme CiderGS \

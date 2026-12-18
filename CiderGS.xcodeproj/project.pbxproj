@@ -43,6 +43,7 @@
 		87FF40C320F0C94E04E8572C /* MainMenu.nib */ = {isa = PBXBuildFile; fileRef = 975638D74F18053591E407C7; };
 		379AD41405684CC6429E43CE /* MetalRenderer.swift */ = {isa = PBXBuildFile; fileRef = 85F9DB29AC412D43405D5FA9; };
 		8E61172B4C447E01702537AD /* EmuThread.swift */ = {isa = PBXBuildFile; fileRef = 6C5BE4E376C52027AC5147E4; };
+		6B01561CA9401D7D1B666CB7 /* DiskKind.swift */ = {isa = PBXBuildFile; fileRef = 6BB7A1B6A959ADE7936306F1; };
 		4F0864315054957FCD3C6B5B /* SettingsWindow.swift */ = {isa = PBXBuildFile; fileRef = 2885AF5F370952F960EF3EB7; };
 		7F30610630956B9BD638797C /* Disks.swift */ = {isa = PBXBuildFile; fileRef = AA48136205DB2D7B3C023F02; };
 		0296DC567534DD0790121358 /* GameInput.swift */ = {isa = PBXBuildFile; fileRef = 327AB4ADD96FD1C9C3933D7B; };
@@ -89,6 +90,7 @@
 		7F6D01D6546BCD07518D8398 /* CiderGS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CiderGS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		85F9DB29AC412D43405D5FA9 /* MetalRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = src/MetalRenderer.swift; sourceTree = SOURCE_ROOT; };
 		6C5BE4E376C52027AC5147E4 /* EmuThread.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = src/EmuThread.swift; sourceTree = SOURCE_ROOT; };
+		6BB7A1B6A959ADE7936306F1 /* DiskKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = src/DiskKind.swift; sourceTree = SOURCE_ROOT; };
 		2885AF5F370952F960EF3EB7 /* SettingsWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = src/SettingsWindow.swift; sourceTree = SOURCE_ROOT; };
 		AA48136205DB2D7B3C023F02 /* Disks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = src/Disks.swift; sourceTree = SOURCE_ROOT; };
 		327AB4ADD96FD1C9C3933D7B /* GameInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = src/GameInput.swift; sourceTree = SOURCE_ROOT; };
@@ -137,6 +139,7 @@
 				EEA621ABD0D1EDCBC011709D,
 				85F9DB29AC412D43405D5FA9,
 				6C5BE4E376C52027AC5147E4,
+				6BB7A1B6A959ADE7936306F1,
 				2885AF5F370952F960EF3EB7,
 				AA48136205DB2D7B3C023F02,
 				327AB4ADD96FD1C9C3933D7B,
@@ -202,6 +205,7 @@
 				8FDBAC1B5B59A76BAD9B3A31,
 				379AD41405684CC6429E43CE,
 				8E61172B4C447E01702537AD,
+				6B01561CA9401D7D1B666CB7,
 				4F0864315054957FCD3C6B5B,
 				7F30610630956B9BD638797C,
 				0296DC567534DD0790121358,
